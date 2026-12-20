@@ -13,6 +13,13 @@ against the still-free cells, all C-speed bigint work.
 """
 import sys
 
+# Bitboard idea: one bigint holds every cell, so one BFS layer is just
+# four bigint shifts (left/right/up/down) ANDed with the free-cell mask.
+# Padding columns of walls on both sides stop horizontal shifts from
+# wrapping into the neighbouring row. Visited cells are removed from
+# the free mask with XOR, so each cell is expanded exactly once and the
+# layer count when the frontier first touches E is the exact distance.
+
 # byte -> b'0' for wall, b'1' for open / S / E
 _TABLE = bytes(48 if i == 35 else 49 for i in range(256))
 _CELLS = frozenset(b".#SEse")
@@ -110,9 +117,11 @@ def parse(data):
 
 
 def main():
-    data = sys.stdin.buffer.read()
-    out = [str(solve_rows(m)) for m in parse(data)]
-    sys.stdout.write("\n".join(out) + ("\n" if out else ""))
+    read = sys.stdin.buffer.read
+    write = sys.stdout.write
+    solve = solve_rows
+    out = [str(solve(m)) for m in parse(read())]
+    write("\n".join(out) + ("\n" if out else ""))
 
 
 if __name__ == "__main__":
